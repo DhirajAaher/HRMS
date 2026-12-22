@@ -1,0 +1,15 @@
+frontend/
+target/
+docs/
+.git/
+.gitignore
+.mvn/
+.vscode/
+.settings/
+.apt_generated/
+.apt_generated_tests/
+.classpath
+.project
+README.md
+HELP.md
+netlify.toml

@@ -1,0 +1,86 @@
+{
+  "info": {
+    "name": "BlissApex HRSP API",
+    "_postman_id": "8c52b200-1122-4455-99aa-blissapexhrsp01",
+    "description": "Postman collection for BlissApex HRSP Human Resource Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (Super Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) { pm.collectionVariables.set('token', res.data.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usernameOrEmail\": \"superadmin\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current Session",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Reports",
+      "item": [
+        { "name": "Get Dashboard", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard" } },
+        { "name": "Employee Report", "request": { "method": "GET", "url": "{{baseUrl}}/reports/employees" } },
+        { "name": "Attendance Report", "request": { "method": "GET", "url": "{{baseUrl}}/reports/attendance" } },
+        { "name": "Payroll Report", "request": { "method": "GET", "url": "{{baseUrl}}/reports/payroll" } }
+      ]
+    },
+    {
+      "name": "Employees & Organization",
+      "item": [
+        { "name": "List Employees", "request": { "method": "GET", "url": "{{baseUrl}}/employees" } },
+        { "name": "List Departments", "request": { "method": "GET", "url": "{{baseUrl}}/departments" } },
+        { "name": "List Designations", "request": { "method": "GET", "url": "{{baseUrl}}/designations" } }
+      ]
+    },
+    {
+      "name": "Attendance & Leaves",
+      "item": [
+        { "name": "Check In", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"remarks\":\"Office\"}" }, "url": "{{baseUrl}}/attendance/check-in" } },
+        { "name": "Check Out", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"remarks\":\"EOD\"}" }, "url": "{{baseUrl}}/attendance/check-out" } },
+        { "name": "My Leave Balances", "request": { "method": "GET", "url": "{{baseUrl}}/leaves/balances/me" } },
+        { "name": "List Leave Requests", "request": { "method": "GET", "url": "{{baseUrl}}/leaves" } }
+      ]
+    },
+    {
+      "name": "Payroll, Recruitment & Performance",
+      "item": [
+        { "name": "List Payrolls", "request": { "method": "GET", "url": "{{baseUrl}}/payroll" } },
+        { "name": "My Payslips", "request": { "method": "GET", "url": "{{baseUrl}}/payroll/payslips/me" } },
+        { "name": "List Job Openings", "request": { "method": "GET", "url": "{{baseUrl}}/recruitment/jobs" } },
+        { "name": "List Performance Reviews", "request": { "method": "GET", "url": "{{baseUrl}}/performance" } }
+      ]
+    }
+  ]
+}
