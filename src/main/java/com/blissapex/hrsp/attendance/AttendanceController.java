@@ -7,7 +7,6 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
 import java.time.LocalDate;
 import java.util.List;
 
@@ -19,12 +18,14 @@ public class AttendanceController {
     private final AttendanceService attendanceService;
 
     @PostMapping("/check-in")
-    public ResponseEntity<ApiResponse<AttendanceDto>> checkIn(@Valid @RequestBody(required = false) CheckInRequest request) {
+    public ResponseEntity<ApiResponse<AttendanceDto>> checkIn(
+            @Valid @RequestBody(required = false) CheckInRequest request) {
         return ResponseEntity.ok(ApiResponse.ok("Checked in successfully", attendanceService.checkIn(request)));
     }
 
     @PostMapping("/check-out")
-    public ResponseEntity<ApiResponse<AttendanceDto>> checkOut(@Valid @RequestBody(required = false) CheckOutRequest request) {
+    public ResponseEntity<ApiResponse<AttendanceDto>> checkOut(
+            @Valid @RequestBody(required = false) CheckOutRequest request) {
         return ResponseEntity.ok(ApiResponse.ok("Checked out successfully", attendanceService.checkOut(request)));
     }
 
@@ -36,8 +37,7 @@ public class AttendanceController {
     @GetMapping("/daily")
     public ResponseEntity<ApiResponse<List<AttendanceDto>>> getDailyAttendance(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-            @RequestParam(required = false) Long departmentId
-    ) {
+            @RequestParam(required = false) Long departmentId) {
         return ResponseEntity.ok(ApiResponse.ok(attendanceService.getDailyAttendance(date, departmentId)));
     }
 
@@ -46,8 +46,7 @@ public class AttendanceController {
             @RequestParam(required = false) Integer year,
             @RequestParam(required = false) Integer month,
             @RequestParam(required = false) Long employeeId,
-            @RequestParam(required = false) Long departmentId
-    ) {
+            @RequestParam(required = false) Long departmentId) {
         LocalDate now = LocalDate.now();
         int targetYear = year != null ? year : now.getYear();
         int targetMonth = month != null ? month : now.getMonthValue();
@@ -60,8 +59,7 @@ public class AttendanceController {
             @RequestParam(required = false) Integer year,
             @RequestParam(required = false) Integer month,
             @RequestParam(required = false) Long employeeId,
-            @RequestParam(required = false) Long departmentId
-    ) {
+            @RequestParam(required = false) Long departmentId) {
         LocalDate now = LocalDate.now();
         int targetYear = year != null ? year : now.getYear();
         int targetMonth = month != null ? month : now.getMonthValue();
@@ -72,8 +70,7 @@ public class AttendanceController {
     @PostMapping("/manual")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'HR_ADMIN')")
     public ResponseEntity<ApiResponse<AttendanceDto>> recordManual(
-            @Valid @RequestBody AttendanceManualRequest request
-    ) {
+            @Valid @RequestBody AttendanceManualRequest request) {
         return ResponseEntity.ok(ApiResponse.ok("Attendance record saved",
                 attendanceService.recordManualAttendance(request)));
     }

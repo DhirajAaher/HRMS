@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { departmentApi, designationApi, employeeApi } from '../api/services';
 import { extractErrorMessage } from '../api/axiosClient';
 import { StatusBadge } from '../components/StatusBadge';
@@ -38,6 +39,7 @@ const EMPTY_FORM = {
 export function EmployeesPage() {
   const { hasRole } = useAuth();
   const { showToast } = useToast();
+  const navigate = useNavigate();
   const canManage = hasRole('SUPER_ADMIN', 'HR_ADMIN');
 
   const [employees, setEmployees] = useState([]);
@@ -439,6 +441,18 @@ export function EmployeesPage() {
                 </div>
               </div>
               <div className="modal-footer">
+                {canManage && (
+                  <button
+                    className="btn btn-outline-primary"
+                    onClick={() => {
+                      const targetId = viewEmployee.id;
+                      setViewEmployee(null);
+                      navigate(`/onboarding?employeeId=${targetId}`);
+                    }}
+                  >
+                    <i className="bi bi-file-earmark-check me-1" /> Onboarding &amp; Drive Docs
+                  </button>
+                )}
                 <button className="btn btn-secondary" onClick={() => setViewEmployee(null)}>
                   Close
                 </button>

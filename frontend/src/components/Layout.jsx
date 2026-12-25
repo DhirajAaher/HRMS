@@ -10,6 +10,7 @@ const NAV_GROUPS = [
     items: [
       { to: '/dashboard', label: 'Dashboard', icon: 'bi-grid-1x2-fill', roles: ['SUPER_ADMIN', 'HR_ADMIN', 'MANAGER', 'EMPLOYEE'] },
       { to: '/my-profile', label: 'My Profile', icon: 'bi-person-badge', roles: ['SUPER_ADMIN', 'HR_ADMIN', 'MANAGER', 'EMPLOYEE'] },
+      { to: '/onboarding', label: 'Onboarding & Docs', icon: 'bi-file-earmark-check-fill', roles: ['SUPER_ADMIN', 'HR_ADMIN', 'MANAGER', 'EMPLOYEE'] },
       { to: '/notifications', label: 'Notifications', icon: 'bi-bell-fill', roles: ['SUPER_ADMIN', 'HR_ADMIN', 'MANAGER', 'EMPLOYEE'], showBadge: true }
     ]
   },
@@ -47,6 +48,7 @@ const NAV_GROUPS = [
 const PAGE_TITLES = {
   '/dashboard': 'Dashboard Overview',
   '/my-profile': 'My Profile & Security',
+  '/onboarding': 'Onboarding & Document Management',
   '/notifications': 'Notifications & Announcements',
   '/employees': 'Employee Directory',
   '/organization': 'Departments & Designations',

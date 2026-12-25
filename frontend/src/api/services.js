@@ -137,3 +137,30 @@ export const settingsApi = {
 export const auditApi = {
   list: (params) => axiosClient.get('/audit-logs', { params }).then(unwrap)
 };
+
+export const onboardingApi = {
+  me: () => axiosClient.get('/onboarding/me').then(unwrap),
+  updateSteps: (payload) => axiosClient.put('/onboarding/me/steps', payload).then(unwrap),
+  submit: () => axiosClient.post('/onboarding/me/submit').then(unwrap),
+  uploadDocument: (documentType, title, file) => {
+    const formData = new FormData();
+    formData.append('documentType', documentType);
+    if (title) formData.append('title', title);
+    formData.append('file', file);
+    return axiosClient
+      .post('/onboarding/me/documents', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      })
+      .then(unwrap);
+  },
+  deleteDocument: (docId) => axiosClient.delete(`/onboarding/me/documents/${docId}`).then((r) => r.data),
+  listEmployees: (params) => axiosClient.get('/onboarding/employees', { params }).then(unwrap),
+  getEmployee: (employeeId) => axiosClient.get(`/onboarding/employees/${employeeId}`).then(unwrap),
+  verifyDocument: (docId, payload) =>
+    axiosClient.patch(`/onboarding/documents/${docId}/verify`, payload).then(unwrap),
+  reviewEmployee: (employeeId, payload) =>
+    axiosClient.patch(`/onboarding/employees/${employeeId}/review`, payload).then(unwrap),
+  getDocumentLink: (docId) => axiosClient.get(`/onboarding/documents/${docId}/link`).then(unwrap),
+  downloadDocument: (docId) =>
+    axiosClient.get(`/onboarding/documents/${docId}/download`, { responseType: 'blob' })
+};

@@ -166,6 +166,9 @@ export function DashboardPage() {
             <Link to="/leaves" className="btn btn-outline-primary">
               <i className="bi bi-calendar-plus me-1" /> Apply Leave
             </Link>
+            <Link to="/onboarding" className="btn btn-outline-secondary">
+              <i className="bi bi-file-earmark-check me-1" /> Onboarding
+            </Link>
           </div>
         )}
       </div>

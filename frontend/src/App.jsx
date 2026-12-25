@@ -13,6 +13,7 @@ import { LeavesPage } from './pages/LeavesPage';
 import { LoginPage } from './pages/LoginPage';
 import { MyProfilePage } from './pages/MyProfilePage';
 import { NotificationsPage } from './pages/NotificationsPage';
+import { OnboardingPage } from './pages/OnboardingPage';
 import { PayrollPage } from './pages/PayrollPage';
 import { PerformancePage } from './pages/PerformancePage';
 import { RecruitmentPage } from './pages/RecruitmentPage';
@@ -30,6 +31,7 @@ export default function App() {
               <Route element={<Layout />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/my-profile" element={<MyProfilePage />} />
+                <Route path="/onboarding" element={<OnboardingPage />} />
                 <Route path="/notifications" element={<NotificationsPage />} />
                 <Route path="/attendance" element={<AttendancePage />} />
                 <Route path="/leaves" element={<LeavesPage />} />
