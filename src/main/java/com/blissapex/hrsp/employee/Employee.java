@@ -3,6 +3,7 @@ package com.blissapex.hrsp.employee;
 import com.blissapex.hrsp.common.BaseEntity;
 import com.blissapex.hrsp.department.Department;
 import com.blissapex.hrsp.designation.Designation;
+import com.blissapex.hrsp.security.SensitiveDataConverter;
 import com.blissapex.hrsp.user.User;
 import jakarta.persistence.*;
 import lombok.*;
@@ -62,13 +63,16 @@ public class Employee extends BaseEntity {
     @Column(name = "emergency_contact_phone", length = 25)
     private String emergencyContactPhone;
 
-    @Column(name = "national_id", length = 50)
+    @Convert(converter = SensitiveDataConverter.class)
+    @Column(name = "national_id", length = 255)
     private String nationalId;
 
-    @Column(name = "bank_account_number", length = 50)
+    @Convert(converter = SensitiveDataConverter.class)
+    @Column(name = "bank_account_number", length = 255)
     private String bankAccountNumber;
 
-    @Column(name = "ifsc_code", length = 30)
+    @Convert(converter = SensitiveDataConverter.class)
+    @Column(name = "ifsc_code", length = 255)
     private String ifscCode;
 
     @Column(name = "joining_date", nullable = false)

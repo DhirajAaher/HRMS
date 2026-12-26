@@ -37,6 +37,7 @@ public class JwtService {
                 .claim("userId", user.getUserId())
                 .claim("role", user.getRole().name())
                 .claim("employeeId", user.getEmployeeId())
+                .claim("tokenVersion", user.getTokenVersion())
                 .issuedAt(now)
                 .expiration(expiry)
                 .signWith(getSigningKey())
@@ -48,15 +49,23 @@ public class JwtService {
     }
 
     public boolean isTokenValid(String token, UserDetails userDetails) {
-        final String username = extractUsername(token);
-        return username.equalsIgnoreCase(userDetails.getUsername())
-                && !isTokenExpired(token)
-                && userDetails.isEnabled();
-    }
-
-    private boolean isTokenExpired(String token) {
-        Date expiration = parseClaims(token).getExpiration();
-        return expiration.before(new Date());
+        final Claims claims = parseClaims(token);
+        final String username = claims.getSubject();
+        if (username == null || !username.equalsIgnoreCase(userDetails.getUsername())) {
+            return false;
+        }
+        if (claims.getExpiration().before(new Date()) || !userDetails.isEnabled()) {
+            return false;
+        }
+        if (userDetails instanceof SecurityUser securityUser) {
+            Number tokenVersionClaim = claims.get("tokenVersion", Number.class);
+            if (tokenVersionClaim != null) {
+                return tokenVersionClaim.intValue() == securityUser.getTokenVersion();
+            }
+            // Legacy pre-deployment tokens without claim remain valid only until user's version bumps
+            return securityUser.getTokenVersion() == 0;
+        }
+        return true;
     }
 
     private Claims parseClaims(String token) {

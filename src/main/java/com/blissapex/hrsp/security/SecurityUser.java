@@ -21,6 +21,7 @@ public class SecurityUser implements UserDetails {
     private final Role role;
     private final boolean active;
     private final Long employeeId;
+    private final int tokenVersion;
 
     public SecurityUser(User user, Long employeeId) {
         this.userId = user.getId();
@@ -31,6 +32,7 @@ public class SecurityUser implements UserDetails {
         this.role = user.getRole();
         this.active = user.isActive();
         this.employeeId = employeeId;
+        this.tokenVersion = user.safeTokenVersion();
     }
 
     @Override

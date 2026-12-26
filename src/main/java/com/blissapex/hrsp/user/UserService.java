@@ -83,10 +83,15 @@ public class UserService {
 
         validateAdminProtection(user, request.getRole(), request.isActive());
 
+        boolean roleOrStatusChanged = user.getRole() != request.getRole() || user.isActive() != request.isActive();
+
         user.setEmail(email);
         user.setFullName(request.getFullName().trim());
         user.setRole(request.getRole());
         user.setActive(request.isActive());
+        if (roleOrStatusChanged) {
+            user.incrementTokenVersion();
+        }
 
         User saved = userRepository.save(user);
         auditLogService.log("UPDATE_USER", "User", saved.getId(),
@@ -98,6 +103,7 @@ public class UserService {
     public void resetPassword(Long id, ResetPasswordRequest request) {
         User user = findEntityById(id);
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        user.incrementTokenVersion();
         userRepository.save(user);
         auditLogService.log("RESET_PASSWORD", "User", user.getId(),
                 "Password reset for user " + user.getUsername());
@@ -107,6 +113,9 @@ public class UserService {
     public UserDto toggleActive(Long id, boolean active) {
         User user = findEntityById(id);
         validateAdminProtection(user, user.getRole(), active);
+        if (user.isActive() != active) {
+            user.incrementTokenVersion();
+        }
         user.setActive(active);
         User saved = userRepository.save(user);
         auditLogService.log(active ? "ACTIVATE_USER" : "DEACTIVATE_USER", "User", saved.getId(),

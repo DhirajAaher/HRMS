@@ -6,6 +6,7 @@ import com.blissapex.hrsp.employee.Employee;
 import com.blissapex.hrsp.employee.EmployeeRepository;
 import com.blissapex.hrsp.exception.BadRequestException;
 import com.blissapex.hrsp.security.JwtService;
+import com.blissapex.hrsp.security.LoginAttemptService;
 import com.blissapex.hrsp.security.SecurityUser;
 import com.blissapex.hrsp.security.SecurityUtils;
 import com.blissapex.hrsp.user.User;
@@ -14,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,15 +33,29 @@ public class AuthService {
     private final EmployeeRepository employeeRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuditLogService auditLogService;
+    private final LoginAttemptService loginAttemptService;
 
     @Transactional
     public LoginResponse login(LoginRequest request) {
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.getUsernameOrEmail().trim(),
-                        request.getPassword()
-                )
-        );
+        return login(request, "local");
+    }
+
+    @Transactional
+    public LoginResponse login(LoginRequest request, String clientIp) {
+        String identifier = request.getUsernameOrEmail().trim();
+        loginAttemptService.checkAllowed(identifier, clientIp);
+
+        Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(identifier, request.getPassword())
+            );
+        } catch (AuthenticationException ex) {
+            loginAttemptService.recordFailure(identifier, clientIp);
+            throw ex;
+        }
+
+        loginAttemptService.recordSuccess(identifier, clientIp);
 
         SecurityUser principal = (SecurityUser) authentication.getPrincipal();
         User user = userRepository.findById(principal.getUserId()).orElseThrow();
@@ -75,6 +91,7 @@ public class AuthService {
         }
 
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        user.incrementTokenVersion();
         userRepository.save(user);
         auditLogService.log("CHANGE_PASSWORD", "User", user.getId(), "User changed password");
     }
@@ -82,6 +99,10 @@ public class AuthService {
     @Transactional
     public void logout() {
         SecurityUser current = SecurityUtils.getCurrentUser();
+        userRepository.findById(current.getUserId()).ifPresent(user -> {
+            user.incrementTokenVersion();
+            userRepository.save(user);
+        });
         auditLogService.log("LOGOUT", "User", current.getUserId(), "User logged out: " + current.getUsername());
     }
 

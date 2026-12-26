@@ -261,6 +261,7 @@ public class EmployeeService {
         employee.setStatus(EmploymentStatus.INACTIVE);
         if (employee.getUser() != null) {
             employee.getUser().setActive(false);
+            employee.getUser().incrementTokenVersion();
             userRepository.save(employee.getUser());
         }
         Employee saved = employeeRepository.save(employee);
@@ -353,7 +354,11 @@ public class EmployeeService {
         linkedUser.setFullName(fullName);
         linkedUser.setEmail(email);
 
+        boolean revokeToken = false;
         if (status == EmploymentStatus.INACTIVE || status == EmploymentStatus.TERMINATED) {
+            if (linkedUser.isActive()) {
+                revokeToken = true;
+            }
             linkedUser.setActive(false);
         } else if (status == EmploymentStatus.ACTIVE) {
             linkedUser.setActive(true);
@@ -380,8 +385,12 @@ public class EmployeeService {
                 throw new BadRequestException("At least one active SUPER_ADMIN account is required");
             }
             linkedUser.setRole(nextRole);
+            revokeToken = true;
         }
 
+        if (revokeToken) {
+            linkedUser.incrementTokenVersion();
+        }
         userRepository.save(linkedUser);
     }
 

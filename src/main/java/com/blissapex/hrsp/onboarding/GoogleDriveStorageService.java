@@ -1,6 +1,7 @@
 package com.blissapex.hrsp.onboarding;
 
 import com.blissapex.hrsp.exception.BadRequestException;
+import com.blissapex.hrsp.exception.StorageException;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -90,13 +91,13 @@ public class GoogleDriveStorageService implements DriveStorageService {
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new IllegalStateException("Google Drive upload failed (HTTP " + response.statusCode() + ")");
+                throw new StorageException("Google Drive upload failed (HTTP " + response.statusCode() + ")");
             }
 
             JsonNode root = objectMapper.readTree(response.body());
             String fileId = root.path("id").asText("");
             if (!hasText(fileId)) {
-                throw new IllegalStateException("Google Drive did not return a file ID");
+                throw new StorageException("Google Drive did not return a file ID");
             }
             String webViewLink = root.path("webViewLink").asText("");
             if (!hasText(webViewLink)) {
@@ -105,13 +106,13 @@ public class GoogleDriveStorageService implements DriveStorageService {
 
             shareWithConfiguredHrEmails(fileId, accessToken);
             return new DriveUploadResult(fileId, folderId, webViewLink);
-        } catch (BadRequestException ex) {
+        } catch (BadRequestException | StorageException ex) {
             throw ex;
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Google Drive upload was interrupted");
+            throw new StorageException("Google Drive upload was interrupted");
         } catch (Exception ex) {
-            throw new IllegalStateException("Failed to store document in Google Drive: " + ex.getMessage());
+            throw new StorageException("Failed to store document in Google Drive: " + ex.getMessage());
         }
     }
 
@@ -130,14 +131,14 @@ public class GoogleDriveStorageService implements DriveStorageService {
                     .build();
             HttpResponse<byte[]> response = httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new IllegalStateException("Failed to fetch document from Google Drive (HTTP " + response.statusCode() + ")");
+                throw new StorageException("Failed to fetch document from Google Drive (HTTP " + response.statusCode() + ")");
             }
             return response.body();
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Google Drive download was interrupted");
+            throw new StorageException("Google Drive download was interrupted");
         } catch (IOException ex) {
-            throw new IllegalStateException("Failed to download document from Google Drive");
+            throw new StorageException("Failed to download document from Google Drive");
         }
     }
 
@@ -157,13 +158,13 @@ public class GoogleDriveStorageService implements DriveStorageService {
                     .build();
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 404 && (response.statusCode() < 200 || response.statusCode() >= 300)) {
-                throw new IllegalStateException("Failed to remove file from Google Drive (HTTP " + response.statusCode() + ")");
+                throw new StorageException("Failed to remove file from Google Drive (HTTP " + response.statusCode() + ")");
             }
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Google Drive delete was interrupted");
+            throw new StorageException("Google Drive delete was interrupted");
         } catch (IOException ex) {
-            throw new IllegalStateException("Failed to delete file from Google Drive");
+            throw new StorageException("Failed to delete file from Google Drive");
         }
     }
 
@@ -186,23 +187,23 @@ public class GoogleDriveStorageService implements DriveStorageService {
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw new IllegalStateException("Google OAuth token refresh failed (HTTP " + response.statusCode() + ")");
+                throw new StorageException("Google OAuth token refresh failed (HTTP " + response.statusCode() + ")");
             }
 
             JsonNode root = objectMapper.readTree(response.body());
             String token = root.path("access_token").asText("");
             long expiresIn = root.path("expires_in").asLong(3600);
             if (!hasText(token)) {
-                throw new IllegalStateException("Google OAuth response did not include an access token");
+                throw new StorageException("Google OAuth response did not include an access token");
             }
             cachedAccessToken = token;
             tokenExpiresAt = Instant.now().plusSeconds(expiresIn);
             return cachedAccessToken;
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Google OAuth request was interrupted");
+            throw new StorageException("Google OAuth request was interrupted");
         } catch (IOException ex) {
-            throw new IllegalStateException("Failed to authenticate with Google Drive");
+            throw new StorageException("Failed to authenticate with Google Drive");
         }
     }
 
@@ -254,7 +255,7 @@ public class GoogleDriveStorageService implements DriveStorageService {
                 .build();
         HttpResponse<String> createRes = httpClient.send(createReq, HttpResponse.BodyHandlers.ofString());
         if (createRes.statusCode() < 200 || createRes.statusCode() >= 300) {
-            throw new IllegalStateException("Failed to create employee Drive folder (HTTP " + createRes.statusCode() + ")");
+            throw new StorageException("Failed to create employee Drive folder (HTTP " + createRes.statusCode() + ")");
         }
         return objectMapper.readTree(createRes.body()).path("id").asText();
     }

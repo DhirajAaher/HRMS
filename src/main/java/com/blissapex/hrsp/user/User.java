@@ -47,4 +47,16 @@ public class User extends BaseEntity {
 
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
+
+    @Column(name = "token_version")
+    @Builder.Default
+    private Integer tokenVersion = 0;
+
+    public int safeTokenVersion() {
+        return tokenVersion != null ? tokenVersion : 0;
+    }
+
+    public void incrementTokenVersion() {
+        this.tokenVersion = safeTokenVersion() + 1;
+    }
 }
